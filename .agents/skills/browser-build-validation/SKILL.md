@@ -169,8 +169,8 @@ workflow while investigating; preserve the manual owner-only gates.
 ## Common problems
 
 - **Manual workflows, no Makefile.** The owner-only test matrix runs six Bash
-  suites and the Perl contract on Ubuntu, and four native suites under Windows
-  PowerShell 5.1 and 7 after parsing source. The separate knowledge workflow
+  suites and the Perl contract on `ubuntu-latest`, and four native suites on
+  `windows-2025` under PowerShell 5.1 and 7 after parsing source. The separate knowledge workflow
   validates explicit ranges or a worktree. Neither runs real browsers or routers.
   Both original and re-run actors must equal the owner. A clean worktree
   validation does not inspect committed proposal coverage.

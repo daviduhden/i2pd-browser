@@ -26,15 +26,15 @@ jobs:
       matrix:
         include:
           - name: Linux (Bash and Perl)
-            os: ubuntu-24.04
+            os: ubuntu-latest
             family: linux
             shell: bash
           - name: Windows (PowerShell 5.1)
-            os: windows-2022
+            os: windows-2025
             family: windows
             shell: powershell
           - name: Windows (PowerShell 7)
-            os: windows-2022
+            os: windows-2025
             family: windows
             shell: pwsh
     defaults:
