@@ -1,0 +1,72 @@
+---
+name: Dependency Review (manual)
+
+'on':
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base revision (commit or ref) for the comparison
+        type: string
+        required: true
+      head:
+        description: Head revision (empty uses the checked-out HEAD)
+        type: string
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: manual-dependency-review-${{ github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Dependency Review
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository history
+        # actions/checkout v7.0.1, pinned to its immutable commit.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve comparison revisions
+        id: revisions
+        env:
+          BASE_REF: ${{ inputs.base }}
+          HEAD_REF: ${{ inputs.head }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "$BASE_REF" ]]; then
+            printf '%s\n' 'The base input is required.' >&2
+            exit 2
+          fi
+          base_commit="$(
+            git rev-parse --verify --end-of-options "${BASE_REF}^{commit}"
+          )"
+          head_commit="$(
+            git rev-parse --verify --end-of-options \
+              "${HEAD_REF:-HEAD}^{commit}"
+          )"
+          {
+            printf 'base=%s\n' "$base_commit"
+            printf 'head=%s\n' "$head_commit"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Review dependency changes
+        # actions/dependency-review-action v5.0.1, pinned to
+        # its immutable commit.
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
+        with:
+          base-ref: ${{ steps.revisions.outputs.base }}
+          head-ref: ${{ steps.revisions.outputs.head }}
+          fail-on-severity: high
