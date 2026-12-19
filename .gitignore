@@ -28,3 +28,12 @@
 
 # Router builds downloaded by the vendored option.
 /vendor/
+
+# Local environment and credential material must never be committed.
+/.env
+/.env.*
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
