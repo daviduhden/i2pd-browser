@@ -8,6 +8,17 @@ All changes must be appropriately tested and verified before submission, regardl
 
 Contributors are responsible for ensuring that their changes work as intended and do not introduce regressions.
 
+## Reporting security issues
+
+Do not report vulnerabilities, exposed credentials, private keys, router
+identities, or other sensitive data in public issues, pull requests,
+discussions, or CI logs. Follow the [security policy](.github/SECURITY.md) and
+use GitHub Private Vulnerability Reporting through the repository's
+**Security and quality** tab or the private reporting link in the issue
+templates when it is available. If a credential may be exposed, revoke or
+replace it before reporting. Ordinary non-security bugs remain welcome through
+the public issue forms.
+
 ## Agent and skill synchronization
 
 Every repository change must include a relevant, substantive update to the
@@ -76,17 +87,26 @@ The runners must provide the listed tools; CI does not run the project installer
 or install router packages.
 
 The **Agent Knowledge Validation** workflow has the same owner-only/manual gate
-and retains its separate range/worktree inputs. A successful CI test run is not
-a browser build, a real process-lifecycle test, or a runtime leak audit.
+and retains its separate range/worktree inputs. The manual **Dependency
+Review (manual)** workflow accepts explicit base and head revisions and runs
+Dependency Review for public repositories with the dependency graph enabled.
+It fails on high or critical vulnerabilities and does not impose a license
+policy. A successful CI test run is not a browser build, a real
+process-lifecycle test, or a runtime leak audit.
 
 Validate workflow changes locally with all three linters:
 
 ```sh
 actionlint .github/workflows/*.yml
-yamllint --strict .github/workflows/*.yml
+yamllint --strict .github/workflows/*.yml .github/*.yml \
+  .github/ISSUE_TEMPLATE/*.yml
 zizmor --offline --no-progress .github/workflows/*.yml
 ```
 
-The default yamllint rules apply, including document start markers, quoted `on`,
-and the 80-character line limit. Zizmor offline mode omits online audits and does
-not verify remote action metadata. These checks do not execute GitHub Actions.
+The repository `.yamllint` configuration extends the default rules, including
+document start markers, quoted `on`, and the 80-character line limit while
+allowing unbreakable inline mapping values such as full action commit SHAs.
+Zizmor offline mode omits online audits and does not verify remote action
+metadata. These checks do not execute GitHub Actions.
+Security files and administrative activation steps are documented in
+[security and maintenance](docs/security-and-maintenance.md#github-security-configuration-and-administration).

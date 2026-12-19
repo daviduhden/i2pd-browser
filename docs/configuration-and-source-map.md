@@ -179,9 +179,22 @@ file implicitly.
 | `build/profile/certificates/*.pem` (currently one PEM file) | Certificate bytes copied into the browser profile seed. These are security-sensitive trust inputs and must not be reformatted or annotated. |
 | `i2pd/certificates/**/*.crt` | Router reseed/family certificate data consumed by i2pd. Excluded from comments because these are cryptographic records, not project-authored explanatory text. |
 | `i2pd/addressbook/addresses.csv` | Currently an empty newline-only placeholder. Treat it as address-book data, not a commentable configuration file. |
-| `.gitattributes` | Pins line endings by extension, notably CRLF for `.cmd` and LF for Bash, PowerShell, Markdown, JSON, INI-like files, properties, and certificates. |
-| `.gitignore` | Excludes generated browser output, downloaded archives, router runtime state, user configuration, and managed router downloads. Do not commit these excluded files. |
+| `.gitattributes` | Pins line endings by extension, notably CRLF for `.cmd` and LF for Bash, PowerShell, Markdown, JSON, YAML, INI-like files, properties, and certificates. |
+| `.gitignore` | Excludes generated browser output, downloaded archives, router runtime state, user configuration, managed router downloads, and common local environment or keystore files. Do not commit these excluded files. |
 | `build/scripts/start-i2pd-browser.desktop` | Linux desktop entry plus shell-executable self-modifying launcher. Its existing header explains relocation and registration; preserve desktop-entry field syntax and its executable shebang. |
+
+### Repository security configuration
+
+| Path | Consumer and relationship |
+| --- | --- |
+| `.github/SECURITY.md` | GitHub displays this policy in the Security tab and links it to private vulnerability reporting. Keep supported versions, scope, and disclosure guidance aligned with [`docs/security-and-maintenance.md`](security-and-maintenance.md). |
+| `.github/VULNERABILITY_REPORT.yml` | GitHub Private Vulnerability Reporting renders this form when enabled; its fields mirror the information requested by `SECURITY.md`. |
+| `.github/ISSUE_TEMPLATE/config.yml` | Routes security reports to GitHub Private Vulnerability Reporting and links the security policy; blank issues are disabled because dedicated forms exist. |
+| `.github/ISSUE_TEMPLATE/*.yml` | Public bug and feature forms warn reporters not to include vulnerability details or secrets. Keep labels on existing repository labels. |
+| `.github/dependabot.yml` | Configures Dependabot version updates for `github-actions` only. It does not enable Dependabot alerts or security updates, and it does not cover downloaded Firefox, NoScript, or router releases. |
+| `.github/workflows/dependency-review.yml` | Manual owner-gated workflow comparing explicit `base` and `head` revisions with Dependency Review. It pins actions to full SHAs and uses read-only job permissions. |
+| `.github/workflows/tests.yml`, `agent-knowledge-validation.yml` | Manual owner-gated suites with pinned actions, read-only job permissions, no secrets, timeouts, and concurrency controls. |
+| `.github/workflows/*.yml` and `.github/*.yml` | Validate with `actionlint` for workflows, and `yamllint --strict` for all repository YAML files. Keep the document start marker and 80-character line limit; `.yamllint` permits only unbreakable inline mapping values such as full action commit SHAs. |
 
 The `.properties` catalogs already carry a data-only header in English and
 language-name headers in translated catalogs. They are message data rather than

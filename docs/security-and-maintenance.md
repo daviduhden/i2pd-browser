@@ -48,6 +48,204 @@ from Defender. Investigate detections using Microsoft's submission and review
 process. Any administrator-managed exclusion is an external, explicit decision;
 exclude the smallest possible scope and remove it when no longer needed.
 
+## Vulnerability management and security advisories
+
+Security reports are accepted privately through GitHub Private Vulnerability
+Reporting. The reporter-facing policy is [`.github/SECURITY.md`](../.github/SECURITY.md)
+and the private report form is [`.github/VULNERABILITY_REPORT.yml`](../.github/VULNERABILITY_REPORT.yml).
+Private reporting is a repository setting; when it is disabled, the reporting
+link is unavailable. A repository administrator must enable it before relying
+on the link. The issue forms direct vulnerability reports to that private
+channel, and ordinary bugs remain in public issues.
+
+Do not copy vulnerability details, proof-of-concept code, credentials, private
+keys, router identities, or unredacted logs into public issues, pull requests,
+commit messages, workflow logs, or documentation before coordinated
+disclosure. If a credential may be exposed, revoke or replace it first and
+share only its location and remediation status through the private advisory.
+Do not rewrite Git history or delete alerts solely to hide an exposure.
+
+Maintainer workflow:
+
+1. Confirm the report is readable in the repository's Security Advisories
+   area and acknowledge the reporter privately. Keep all discussion in the
+   draft advisory or its temporary private fork.
+2. Reproduce and assess the issue in a disposable environment, determine the
+   affected components and revisions, and assign severity, CWE identifiers,
+   and CVSS values when justified. Add only necessary collaborators.
+3. Prepare the fix in a temporary private fork when needed. Run the relevant
+   offline suites and static checks there, and keep test fixtures sanitized.
+4. Record affected and fixed revisions and dates in the advisory. This project
+   has no versioned releases or tags, so revisions are commit SHAs or bundle
+   manifest versions rather than release numbers. If versioned releases or a
+   changelog are introduced later, identify affected and fixed releases in the
+   advisory, release notes, and changelog consistently.
+5. Request a CVE identifier through the GitHub advisory interface when the
+   issue warrants one and the maintainer authorizes it. Do not request a CVE
+   or publish an advisory on behalf of the project without authorization.
+6. Publish the advisory after a fix is available or the maintainer decides the
+   coordinated disclosure is ready, credit the reporter if they accept, and
+   describe workarounds or rebuild instructions. Keep `SECURITY.md`,
+   `README.md`, and maintenance documentation consistent with the published
+   advisory.
+
+## GitHub security configuration and administration
+
+Versioned repository security configuration:
+
+| Path | Purpose |
+| --- | --- |
+| `.github/SECURITY.md` | Supported versions, scope, private reporting, and coordinated disclosure policy. |
+| `.github/VULNERABILITY_REPORT.yml` | Custom private vulnerability reporting form. |
+| `.github/ISSUE_TEMPLATE/config.yml` | Routes security reports to the private advisory form and disables blank public issues. |
+| `.github/ISSUE_TEMPLATE/bug_report.yml`, `feature_request.yml` | Public forms that warn against including sensitive security details or secrets. |
+| `.github/dependabot.yml` | Dependabot version updates for GitHub Actions only; minor and patch updates are grouped and major updates remain separate. |
+| `.github/workflows/dependency-review.yml` | Manual, owner-gated dependency review between explicit revisions. |
+| `.github/workflows/tests.yml`, `agent-knowledge-validation.yml` | Manual, owner-gated CI workflows with pinned actions, read-only job permissions, no secrets, and timeouts. |
+
+Repository-defined workflows are manual-only and require both the original
+actor and the re-run actor to equal the repository owner. Keep new workflows
+within that policy unless the owner explicitly changes it. The CodeQL analysis
+workflow is a GitHub-managed default setup stored remotely, not a repository
+workflow file; do not add an advanced CodeQL workflow while default setup is
+active. Verify its state rather than assuming it is configured.
+
+Dependabot alerts and Dependabot security updates are repository settings and
+are not enabled by `dependabot.yml`. Version updates are enabled by the
+committed configuration. Dependabot only updates `uses:` references to GitHub
+Actions here; SHA-pinned actions do not generate Dependabot alerts, so review
+upstream advisories during the maintenance review and use version-update pull
+requests to refresh pinned SHAs and their adjacent version comments. Firefox
+ESR, NoScript, i2pd, and I2P (Java) are downloaded from upstream release
+channels and are not package-manager dependencies; they require the manual
+upstream review described in the maintenance procedure.
+
+The dependency graph is required by Dependency Review and parses GitHub
+Actions workflows. Verify that the dependency graph and Dependabot are enabled
+for the repository rather than assuming defaults. Exporting the dependency
+graph SBOM includes those action references, but it does not include
+dynamically downloaded Firefox, NoScript, or router artifacts and does not
+replace checksum or upstream advisory review. Do not create artificial
+manifests for those downloads. Manual dependency review is available with:
+
+```sh
+gh workflow run dependency-review.yml \
+  --repo daviduhden/i2pd-browser \
+  -f base=BASE_REF -f head=HEAD_REF
+```
+
+The workflow fails on high or critical vulnerabilities and does not enforce a
+license allow or deny list. It is useful when action references change or
+when a future package manifest is introduced.
+
+Secret scanning and push protection are repository settings for public
+repositories. `.gitignore` blocks common local environment and keystore files,
+but ignore rules are not a security boundary. Never commit credentials,
+private keys, router identities, or other secrets. Use GitHub Actions Secrets
+only when a future workflow genuinely needs a secret; current workflows use
+none and run with read-only permissions and without persisted checkout
+credentials. Enable validity checks and non-provider patterns when the plan
+allows them so generic private keys and active credentials are detected.
+
+Artifact attestations, build provenance, OIDC-based publishing, and SLSA
+levels are not implemented because this project does not publish release
+artifacts or run a release workflow. The builder creates local bundles from
+floating upstream releases. Revisit attestations, SBOM publication, and
+protected release environments only if a verifiable release process is added.
+OpenSSF Scorecard was evaluated but is not added: its workflow needs automatic
+repository events or additional write permissions, while the repository policy
+keeps workflows manual and read-only; CodeQL default setup already scans the
+GitHub Actions workflows.
+
+Administrative actions are intentionally not automated by repository files.
+A repository administrator can apply the recommended settings after review:
+
+```sh
+# Enable GitHub Private Vulnerability Reporting.
+gh api --method PUT \
+  repos/daviduhden/i2pd-browser/private-vulnerability-reporting
+
+# Enable the dependency graph and Dependabot alerts, then security updates.
+gh api --method PUT \
+  repos/daviduhden/i2pd-browser/vulnerability-alerts
+gh api --method PUT \
+  repos/daviduhden/i2pd-browser/automated-security-fixes
+
+# Enable secret scanning, push protection, generic secret patterns, and
+# validity checks for public repositories.
+gh api --method PATCH \
+  repos/daviduhden/i2pd-browser \
+  --input - <<'EOF'
+{
+  "security_and_analysis": {
+    "secret_scanning": {"status": "enabled"},
+    "secret_scanning_push_protection": {"status": "enabled"},
+    "secret_scanning_non_provider_patterns": {"status": "enabled"},
+    "secret_scanning_validity_checks": {"status": "enabled"}
+  }
+}
+EOF
+
+# Default GITHUB_TOKEN permissions to read and disallow PR approvals.
+gh api --method PUT \
+  repos/daviduhden/i2pd-browser/actions/permissions/workflow \
+  --input - <<'EOF'
+{
+  "default_workflow_permissions": "read",
+  "can_approve_pull_request_reviews": false
+}
+EOF
+
+# Require full-length SHA pins for actions. Optionally use
+# "allowed_actions": "selected" with GitHub-owned actions allowed.
+gh api --method PUT \
+  repos/daviduhden/i2pd-browser/actions/permissions \
+  --input - <<'EOF'
+{
+  "enabled": true,
+  "allowed_actions": "all",
+  "sha_pinning_required": true
+}
+EOF
+
+# Protect the default branch from deletion and force pushes without requiring
+# a second reviewer or automatic checks that would block the sole maintainer.
+gh api --method POST \
+  repos/daviduhden/i2pd-browser/rulesets \
+  --input - <<'EOF'
+{
+  "name": "Protect default branch",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["~DEFAULT_BRANCH"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {"type": "deletion"},
+    {"type": "non_fast_forward"}
+  ]
+}
+EOF
+```
+
+Verify remote security state with read-only commands such as:
+
+```sh
+gh api repos/daviduhden/i2pd-browser
+gh api repos/daviduhden/i2pd-browser/private-vulnerability-reporting
+gh api repos/daviduhden/i2pd-browser/automated-security-fixes
+gh api repos/daviduhden/i2pd-browser/code-scanning/default-setup
+gh api repos/daviduhden/i2pd-browser/actions/permissions
+gh api repos/daviduhden/i2pd-browser/actions/permissions/workflow
+gh api repos/daviduhden/i2pd-browser/rulesets
+```
+
+Do not apply these administrative changes without the repository owner's
+explicit authorization.
+
 ## Safe configuration and process ownership
 
 Validate environment overrides before writing any effective router file. Then

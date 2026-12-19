@@ -446,12 +446,22 @@ checks are not independent signature authentication. A fixed NoScript artifact
 can be selected with `NOSCRIPT_XPI_URL` (official AMO HTTPS file URL only) and
 a trusted `NOSCRIPT_SHA512`; floating latest remains the default.
 
+Security vulnerabilities are handled privately through the channel described
+in the [security policy](.github/SECURITY.md), which prefers GitHub Private
+Vulnerability Reporting when the repository administrator has enabled it. Do
+not disclose vulnerabilities, credentials, private keys, or router identities
+in public issues, pull requests, discussions, or logs. Published advisories are
+listed in the repository's **Security and quality** tab.
+
 See [security, maintenance, and compatibility](docs/security-and-maintenance.md)
 for the update procedure, artifact trust boundaries, platform matrix, recovery,
-accessibility limitations, and performance evaluation. See
-[contributing](CONTRIBUTING.md) for static versus behavioral validation. The
-agent-knowledge workflow is manual-only and can inspect an explicit Git range;
-it is not an automatic pull request check.
+accessibility limitations, performance evaluation, vulnerability management,
+and GitHub security administration. See [contributing](CONTRIBUTING.md) for
+static versus behavioral validation. The agent-knowledge workflow is
+manual-only and can inspect an explicit Git range; it is not an automatic pull
+request check. Dependabot version updates for pinned workflow actions are
+configured in `.github/dependabot.yml`; review the resulting pull requests and
+run the relevant manual checks before merging.
 
 ## Manual CI
 
@@ -459,5 +469,6 @@ The repository owner can run **Actions → Tests (Linux and Windows) → Run
 workflow** to execute the offline suites on Ubuntu and on Windows with
 PowerShell 5.1 and 7. There are no automatic push, pull request, or scheduled
 triggers. Jobs require both the original and re-run actors to be the repository
-owner; other actors' jobs are skipped. The agent-knowledge workflow uses the same
-restriction. See [contributing](CONTRIBUTING.md) for coverage and commands.
+owner; other actors' jobs are skipped. The agent-knowledge and dependency-review
+workflows use the same restriction. See [contributing](CONTRIBUTING.md) for
+coverage and commands.
