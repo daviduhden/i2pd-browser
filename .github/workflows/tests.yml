@@ -4,8 +4,7 @@ name: Tests (Linux and Windows)
 'on':
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: manual-tests-${{ github.ref }}
@@ -21,6 +20,8 @@ jobs:
       github.triggering_actor == github.repository_owner
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
