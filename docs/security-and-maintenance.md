@@ -50,13 +50,10 @@ exclude the smallest possible scope and remove it when no longer needed.
 
 ## Vulnerability management and security advisories
 
-Security reports are accepted privately through GitHub Private Vulnerability
-Reporting. The reporter-facing policy is [`.github/SECURITY.md`](../.github/SECURITY.md)
-and the private report form is [`.github/VULNERABILITY_REPORT.yml`](../.github/VULNERABILITY_REPORT.yml).
-Private reporting is a repository setting; when it is disabled, the reporting
-link is unavailable. A repository administrator must enable it before relying
-on the link. The issue forms direct vulnerability reports to that private
-channel, and ordinary bugs remain in public issues.
+Follow the [security policy](../.github/SECURITY.md) to arrange private
+contact. The [report template](../.github/VULNERABILITY_REPORT.yml) is
+available to reporters only when an administrator enables private reporting.
+Check the setting before advertising the form.
 
 Do not copy vulnerability details, proof-of-concept code, credentials, private
 keys, router identities, or unredacted logs into public issues, pull requests,
@@ -97,7 +94,7 @@ Versioned repository security configuration:
 | --- | --- |
 | `.github/SECURITY.md` | Supported versions, scope, private reporting, and coordinated disclosure policy. |
 | `.github/VULNERABILITY_REPORT.yml` | Custom private vulnerability reporting form. |
-| `.github/ISSUE_TEMPLATE/config.yml` | Routes security reports to the private advisory form and disables blank public issues. |
+| `.github/ISSUE_TEMPLATE/config.yml` | Directs reporters to the security policy and disables blank public issues. |
 | `.github/ISSUE_TEMPLATE/bug_report.yml`, `feature_request.yml` | Public forms that warn against including sensitive security details or secrets. |
 | `.github/dependabot.yml` | Dependabot version updates for GitHub Actions only; minor and patch updates are grouped and major updates remain separate. |
 | `.github/workflows/dependency-review.yml` | Manual, owner-gated dependency review between explicit revisions. |

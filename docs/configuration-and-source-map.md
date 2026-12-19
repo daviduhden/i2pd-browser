@@ -189,7 +189,7 @@ file implicitly.
 | --- | --- |
 | `.github/SECURITY.md` | GitHub displays this policy in the Security tab and links it to private vulnerability reporting. Keep supported versions, scope, and disclosure guidance aligned with [`docs/security-and-maintenance.md`](security-and-maintenance.md). |
 | `.github/VULNERABILITY_REPORT.yml` | GitHub Private Vulnerability Reporting renders this form when enabled; its fields mirror the information requested by `SECURITY.md`. |
-| `.github/ISSUE_TEMPLATE/config.yml` | Routes security reports to GitHub Private Vulnerability Reporting and links the security policy; blank issues are disabled because dedicated forms exist. |
+| `.github/ISSUE_TEMPLATE/config.yml` | Keeps ordinary reports separate and links the security policy; blank issues are disabled because dedicated forms exist. |
 | `.github/ISSUE_TEMPLATE/*.yml` | Public bug and feature forms warn reporters not to include vulnerability details or secrets. Keep labels on existing repository labels. |
 | `.github/dependabot.yml` | Configures Dependabot version updates for `github-actions` only. It does not enable Dependabot alerts or security updates, and it does not cover downloaded Firefox, NoScript, or router releases. |
 | `.github/workflows/dependency-review.yml` | Manual owner-gated workflow comparing explicit `base` and `head` revisions with Dependency Review. It pins actions to full SHAs and uses read-only job permissions. |

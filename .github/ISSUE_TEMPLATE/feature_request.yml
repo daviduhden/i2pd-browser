@@ -9,8 +9,8 @@ body:
     attributes:
       value: |
         Do not include security vulnerability details, secrets, private keys,
-        or router identities in this public issue. Report security issues
-        through the private security reporting link instead.
+        or router identities in this public issue. Follow the
+        security policy linked on the new issue page.
   - type: textarea
     id: problem
     attributes:

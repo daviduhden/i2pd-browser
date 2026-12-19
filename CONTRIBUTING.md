@@ -12,10 +12,8 @@ Contributors are responsible for ensuring that their changes work as intended an
 
 Do not report vulnerabilities, exposed credentials, private keys, router
 identities, or other sensitive data in public issues, pull requests,
-discussions, or CI logs. Follow the [security policy](.github/SECURITY.md) and
-use GitHub Private Vulnerability Reporting through the repository's
-**Security and quality** tab or the private reporting link in the issue
-templates when it is available. If a credential may be exposed, revoke or
+discussions, or CI logs. Follow the [security policy](.github/SECURITY.md).
+If a credential may be exposed, revoke or
 replace it before reporting. Ordinary non-security bugs remain welcome through
 the public issue forms.
 

@@ -9,8 +9,8 @@ body:
     attributes:
       value: |
         Do not report security vulnerabilities, exposed secrets, private keys,
-        router identities, or personal data in this public issue. Use the
-        private security reporting link on the new issue page instead.
+        router identities, or personal data in this public issue. Follow the
+        security policy linked on the new issue page.
         Remove credentials and personal data from logs before posting.
   - type: textarea
     id: description

@@ -303,7 +303,9 @@ An unavailable check must be reported as not run, never as passed.
   Document exact administrative steps and `gh api` commands in
   [security and maintenance](docs/security-and-maintenance.md#github-security-configuration-and-administration)
   and `.github/SECURITY.md`; do not claim a remote setting is active without
-  verifying it, and do not change it without authorization. Artifact
+  verifying it, and do not change it without authorization. Keep public
+  forms linked to the policy so the private contact fallback remains visible
+  when GitHub disables the report form. Artifact
   attestations and published SBOM require a real release pipeline and are not
   applicable to the current local-build distribution model.
 

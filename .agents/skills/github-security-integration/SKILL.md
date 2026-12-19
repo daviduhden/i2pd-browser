@@ -22,7 +22,7 @@ controls.
   downloaded from upstream release channels by the build or installer.
 - `.github/SECURITY.md` is the reporter-facing policy. `.github/VULNERABILITY_REPORT.yml`
   is the custom Private Vulnerability Reporting form. Issue forms and
-  `config.yml` route security reports to the private advisory form; ordinary
+  `config.yml` point to the policy so reporters can find a fallback; ordinary
   bugs remain in public issues.
 - Private Vulnerability Reporting, secret scanning, push protection,
   Dependabot alerts, Dependabot security updates, Actions permission defaults,
