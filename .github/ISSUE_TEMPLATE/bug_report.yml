@@ -1,0 +1,76 @@
+---
+name: Bug report
+description: Report an ordinary bug that is not a security vulnerability.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities, exposed secrets, private keys,
+        router identities, or personal data in this public issue. Use the
+        private security reporting link on the new issue page instead.
+        Remove credentials and personal data from logs before posting.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the bug and its observable effect.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Repository revision
+      description: Commit SHA or branch used when the bug occurred.
+      placeholder: Commit SHA or branch
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux x86_64
+        - Linux aarch64
+        - Linux i686 (legacy)
+        - Windows x86_64
+        - Windows i386
+        - Windows aarch64
+        - Documentation, workflow, or repository configuration
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the commands or actions that trigger the problem.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+      description: State what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      description: Sanitize logs and configuration before posting.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: >-
+            This report contains no security vulnerability, secret material,
+            or personal data.
+          required: true

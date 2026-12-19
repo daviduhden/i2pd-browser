@@ -1,0 +1,43 @@
+---
+name: Feature request
+description: Suggest an improvement that is not a security vulnerability.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include security vulnerability details, secrets, private keys,
+        or router identities in this public issue. Report security issues
+        through the private security reporting link instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Explain the need or limitation this request addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the expected behavior and affected platforms.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional workarounds or alternative designs.
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: >-
+            This request contains no vulnerability details or secret
+            material.
+          required: true
