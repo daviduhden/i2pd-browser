@@ -79,7 +79,9 @@ PowerShell. Use `i2p-router-integration` for backend logic and
 Static checks for the Bash side:
 
 ```sh
-bash -n install.bash lib/router.bash lib/i18n.bash lib/backends/*.bash
+for script in install.bash lib/router.bash lib/i18n.bash lib/backends/*.bash; do
+  bash -n "$script" || exit 1
+done
 shellcheck install.bash lib/router.bash lib/i18n.bash lib/backends/*.bash
 shfmt -d install.bash lib/router.bash lib/i18n.bash lib/backends/*.bash
 bash tests/test-i18n.bash

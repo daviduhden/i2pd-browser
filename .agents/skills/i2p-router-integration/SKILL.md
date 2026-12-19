@@ -89,8 +89,10 @@ does not verify that its lifecycle API remains available after import.
 Safe static checks:
 
 ```sh
-bash -n install.bash lib/router.bash lib/backends/*.bash \
-  i2pd/*.bash i2p-java/*.bash
+for script in install.bash lib/router.bash lib/backends/*.bash \
+  i2pd/*.bash i2p-java/*.bash; do
+  bash -n "$script" || exit 1
+done
 shellcheck install.bash lib/router.bash lib/backends/*.bash \
   i2pd/*.bash i2p-java/*.bash
 shfmt -d install.bash lib/router.bash lib/backends/*.bash \

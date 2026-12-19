@@ -79,9 +79,11 @@ bash tests/test-i18n.bash
 bash tests/test-proxy-policy.bash
 bash tests/test-router-safety.bash
 pwsh -NoProfile -File tests/test-i18n.ps1   # when pwsh is available
-bash -n install.bash build/build.bash build/scripts/*.bash \
+for script in install.bash build/build.bash build/scripts/*.bash \
   lib/*.bash lib/backends/*.bash tests/*.bash i2pd/*.bash \
-  i2p-java/*.bash
+  i2p-java/*.bash; do
+  bash -n "$script" || exit 1
+done
 shellcheck install.bash build/build.bash build/scripts/*.bash \
   lib/*.bash lib/backends/*.bash tests/*.bash i2pd/*.bash \
   i2p-java/*.bash

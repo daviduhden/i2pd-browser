@@ -22,9 +22,11 @@ No network, no generated bundle:
 ```sh
 git diff --check
 git status
-bash -n install.bash build/build.bash build/scripts/*.bash \
+for script in install.bash build/build.bash build/scripts/*.bash \
   lib/*.bash lib/backends/*.bash tests/*.bash i2pd/*.bash \
-  i2p-java/*.bash
+  i2p-java/*.bash; do
+  bash -n "$script" || exit 1
+done
 shellcheck install.bash build/build.bash build/scripts/*.bash \
   lib/*.bash lib/backends/*.bash tests/*.bash i2pd/*.bash \
   i2p-java/*.bash
