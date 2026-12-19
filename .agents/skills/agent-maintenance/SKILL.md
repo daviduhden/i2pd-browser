@@ -56,12 +56,15 @@ specialized agent definition files.
 
 ## Enforcement limits
 
-- GitHub Actions workflows have only `workflow_dispatch`. Every job must require
-  the original `github.actor` and the current `github.triggering_actor` to equal
-  `github.repository_owner`, including re-runs. Manual dispatch alone does not
-  exclude collaborators with write permissions. Preserve the job-level gate
-  before checkout; do not replace it with a step after source has run. There is
-  no local hook; contributors can still run checks directly.
+- Repository-defined GitHub Actions workflows have only `workflow_dispatch`.
+  Every job must require the original `github.actor` and the current
+  `github.triggering_actor` to equal `github.repository_owner`, including
+  re-runs. Manual dispatch alone does not exclude collaborators with write
+  permissions. Preserve the job-level gate before checkout; do not replace it
+  with a step after source has run. The GitHub-managed CodeQL default setup is
+  configured remotely and is not a repository workflow file; do not add an
+  advanced CodeQL workflow while it is active. There is no local hook;
+  contributors can still run checks directly.
 - The validator cannot prove that prose is a meaningful improvement for the
   changed behavior. A human review remains required.
 - The manual check accepts either explicit committed range comparisons or
@@ -82,6 +85,7 @@ environment-based argument passing and explicit scope validation.
 | Action | Version | Commit SHA |
 | --- | --- | --- |
 | `actions/checkout` | `v7.0.1` | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/dependency-review-action` | `v5.0.1` | `bbc44d14a204704ccc493733616cd1e93a0321ec` |
 | `actions/upload-artifact` | `v7.0.2` | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | `actions/cache` | `v6.1.0` | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` |
 | `actions/setup-java` | `v6.2.0` | `77dd5b2ce225ea11469928ac317850245a74ae78` |
@@ -90,18 +94,27 @@ environment-based argument passing and explicit scope validation.
 The test workflow is `.github/workflows/tests.yml`: Linux Bash/Perl plus
 Windows PowerShell 5.1 and 7, offline fixtures only, no real builds/router starts.
 Keep native suites as separate steps so one script cannot accidentally mask
-another script's exit status. Do not claim an Actions run from local YAML lint.
+another script's exit status. `.github/workflows/dependency-review.yml` is the
+manual owner-gated Dependency Review workflow for explicit base/head revisions;
+`.github/workflows/agent-knowledge-validation.yml` validates knowledge ranges or
+the worktree. Do not claim an Actions run from local YAML lint. Security policy,
+issue forms, Dependabot, CodeQL status, and remote administration belong to the
+`github-security-integration` skill.
 
 Validate every workflow edit with all three available tools:
 
 ```sh
 actionlint .github/workflows/*.yml
-yamllint --strict .github/workflows/*.yml
+yamllint --strict .github/workflows/*.yml .github/*.yml \
+  .github/ISSUE_TEMPLATE/*.yml
 zizmor --offline --no-progress .github/workflows/*.yml
 ```
 
-Use yamllint's default rules without disabling findings: include `---`, quote the
-`on` key for YAML 1.1 compatibility, and wrap long YAML and embedded script lines.
+Use the repository `.yamllint` configuration, which extends yamllint's default
+rules only to allow unbreakable inline mapping values such as full action commit
+SHAs. Keep document start markers, quote the `on` key for YAML 1.1
+compatibility, wrap long YAML and embedded script lines, and do not disable
+findings.
 Keep the checkout version comment adjacent to its immutable pin when wrapping.
 Zizmor offline mode does not perform online audits or verify remote action
 metadata; report that limit and do not describe a lint run as executing CI.

@@ -34,6 +34,11 @@ a system installation or from a project-managed copy under `vendor/`.
 - `vendor/` contains managed router releases and is ignored. `locales/`
   contains data-only message catalogs. `tests/` contains i18n, proxy-policy,
   router-safety, build-safety, and validator contract checks.
+- `.github/` contains the security policy, private vulnerability report form,
+  issue forms, Dependabot configuration for GitHub Actions, and manual
+  owner-gated workflows. Remote repository security settings and the
+  GitHub-managed CodeQL default setup are administered on GitHub, not by local
+  files.
 
 ## Supported targets
 
@@ -63,10 +68,11 @@ build\build.cmd --language=en-US          # Windows
 ```
 
 `--install-deps` is opt-in and may use `sudo` or `winget`; never run it
-as part of a documentation or review task. There is no Makefile. CI consists
-of manual-only, owner-gated test and agent-knowledge workflows. The test matrix
-runs Bash/Perl on Ubuntu and native suites on Windows PowerShell 5.1 and 7; it
-does not build Firefox or start routers. These manual checks are also available:
+as part of a documentation or review task. There is no Makefile. Repository
+CI consists of manual-only, owner-gated test, dependency-review, and
+agent-knowledge workflows. The test matrix runs Bash/Perl on Ubuntu and native
+suites on Windows PowerShell 5.1 and 7; it does not build Firefox or start
+routers. These manual checks are also available:
 
 ```sh
 bash tests/test-i18n.bash
@@ -84,7 +90,8 @@ shfmt -d install.bash build/build.bash build/scripts/*.bash \
   i2p-java/*.bash
 jq -e . build/preferences/distribution/policies.json
 actionlint .github/workflows/*.yml
-yamllint --strict .github/workflows/*.yml
+yamllint --strict .github/workflows/*.yml .github/*.yml \
+  .github/ISSUE_TEMPLATE/*.yml
 zizmor --offline --no-progress .github/workflows/*.yml
 perl scripts/validate-agent-knowledge.pl --scope worktree
 git diff --check
@@ -123,7 +130,14 @@ user state, not source.
   system service or the router's own tooling instead. Verify creation time,
   executable and installation identity; a PID or screen name alone is insufficient.
 - Never commit keys, `netDb/`, peer profiles, logs, `i2p-java/data/`,
-  `vendor/`, `browser/`, or `i2pd-browser.conf`.
+  `vendor/`, `browser/`, or `i2pd-browser.conf`. Keep `.gitignore` coverage
+  for local environment and keystore files. Never paste secrets, private keys,
+  router identities, or unredacted logs into public issues, pull requests,
+  discussions, CI logs, or documentation.
+- Report vulnerabilities privately as described in `.github/SECURITY.md`;
+  keep issue forms and the private vulnerability report form aligned with the
+  policy. Do not publish advisories, request CVEs, or modify remote GitHub
+  security settings without explicit authorization.
 - Preserve copyrights and licenses. The project is BSD-3-Clause; the
   routers, Firefox ESR, and NoScript keep their own terms.
 
@@ -138,7 +152,9 @@ user state, not source.
 - Run `bash -n`, `shellcheck`, and `shfmt -d` after shell changes. Do
   not add a lint dependency the repository does not already assume.
 - Validate JSON with `jq`, and inspect the final diff with
-  `git diff --check` and `git status`.
+  `git diff --check` and `git status`. The repository `.yamllint` extends the
+  default rules to permit unbreakable inline mapping values such as full
+  action commit SHAs; do not add other rule exceptions.
 - A successful syntax check is not proof that Firefox starts, that
   policies apply, or that the router reaches the I2P network. State
   what was not run.
@@ -232,8 +248,9 @@ review; their warnings do not prove or disprove semantic correctness. Keep the
 canonical script and black-box Perl suite byte-identical across adopting
 repositories. Repository-specific requirements belong in the documented TOML
 configuration or a stable `AKX...` extension, never in a private fork of the
-shared rules. All workflows are manual-only and their jobs require both
-`github.actor` and `github.triggering_actor` to match `github.repository_owner`.
+shared rules. All repository-defined workflows are manual-only and their jobs
+require both `github.actor` and `github.triggering_actor` to match
+`github.repository_owner`.
 Do not add push, pull request, schedule, workflow-call, or other event triggers.
 The owner can start them from Actions or `gh workflow run`; a non-owner dispatch
 or re-run skips every job before checkout or runner work. The test workflow
@@ -260,9 +277,40 @@ agents reviewed, skills reviewed, instruction files updated, reusable knowledge
 added/corrected, validations actually run, and a final `PASS` or `FAIL` status.
 An unavailable check must be reported as not run, never as passed.
 
+## GitHub security integration
+
+- Keep repository-defined workflows manual-only: `workflow_dispatch` with
+  both `github.actor` and `github.triggering_actor` gated to
+  `github.repository_owner` before checkout. Do not add push, pull request,
+  schedule, or reusable-workflow triggers without explicit owner authorization.
+  Keep actions pinned to full commit SHAs with adjacent version comments,
+  explicit read-only job permissions, timeout limits, concurrency controls,
+  and `persist-credentials: false`.
+- `.github/dependabot.yml` covers only `github-actions`; Firefox ESR,
+  NoScript, i2pd, and I2P (Java) are dynamic upstream downloads, not manifest
+  dependencies. Do not invent package manifests or dependency-submission data
+  for them. SHA-pinned actions do not generate Dependabot alerts, so use
+  version-update pull requests and manual upstream advisory review.
+- CodeQL default setup is administered remotely; verify its state and
+  languages with the API before changing or describing it. When configured, it
+  must not be combined with a tracked advanced CodeQL workflow. CodeQL has no
+  official Bash, PowerShell, or Perl support; do not configure unsupported
+  languages or present ShellCheck/PSScriptAnalyzer as equivalent security
+  analyzers. Dependency Review is available through the manual owner-gated
+  workflow for explicit base/head revisions; no license policy is defined.
+- Secret scanning and push protection, private vulnerability reporting,
+  Actions permission defaults, and branch rulesets are remote settings.
+  Document exact administrative steps and `gh api` commands in
+  [security and maintenance](docs/security-and-maintenance.md#github-security-configuration-and-administration)
+  and `.github/SECURITY.md`; do not claim a remote setting is active without
+  verifying it, and do not change it without authorization. Artifact
+  attestations and published SBOM require a real release pipeline and are not
+  applicable to the current local-build distribution model.
+
 See [security and maintenance](docs/security-and-maintenance.md) for download
 trust, bundle manifests, local maintenance warnings, recovery, compatibility,
-accessibility, and performance evidence requirements.
+accessibility, vulnerability management, and performance evidence
+requirements.
 
 ## Specialized skills
 
@@ -277,3 +325,4 @@ Use these instead of re-deriving project details:
 | [cross-platform-installers](.agents/skills/cross-platform-installers/SKILL.md) | Editing installers, `.cmd` shims, PowerShell ports, or CLI behavior. |
 | [browser-build-validation](.agents/skills/browser-build-validation/SKILL.md) | Validating a build change or deciding what evidence is required. |
 | [localization-maintenance](.agents/skills/localization-maintenance/SKILL.md) | Adding or changing user-visible text, catalogs, or locale selection. |
+| [github-security-integration](.agents/skills/github-security-integration/SKILL.md) | Managing security policy, vulnerability reporting, Dependabot, dependency review, CodeQL status, secret scanning, or GitHub Actions hardening. |
