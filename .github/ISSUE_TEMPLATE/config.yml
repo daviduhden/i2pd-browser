@@ -1,6 +1,9 @@
 ---
 blank_issues_enabled: false
 contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/daviduhden/i2pd-browser/security/advisories/new
+    about: Send sensitive security reports directly to the maintainer.
   - name: Read the security policy
     url: https://github.com/daviduhden/i2pd-browser/blob/main/.github/SECURITY.md
     about: >-

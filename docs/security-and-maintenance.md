@@ -50,10 +50,11 @@ exclude the smallest possible scope and remove it when no longer needed.
 
 ## Vulnerability management and security advisories
 
-Follow the [security policy](../.github/SECURITY.md) to arrange private
-contact. The [report template](../.github/VULNERABILITY_REPORT.yml) is
-available to reporters only when an administrator enables private reporting.
-Check the setting before advertising the form.
+Use the [private reporting form](https://github.com/daviduhden/i2pd-browser/security/advisories/new)
+and follow the [security policy](../.github/SECURITY.md). Keep the
+[report template](../.github/VULNERABILITY_REPORT.yml) aligned with the policy.
+If private reporting is disabled, remove the direct links and retain the
+fallback contact instructions.
 
 Do not copy vulnerability details, proof-of-concept code, credentials, private
 keys, router identities, or unredacted logs into public issues, pull requests,

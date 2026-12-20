@@ -40,9 +40,8 @@ Out of scope:
 
 ## Reporting a vulnerability
 
-Open the [security advisories page](https://github.com/daviduhden/i2pd-browser/security/advisories).
-If GitHub offers **Report a vulnerability**, use that private form.
-Otherwise, ask the maintainer for a private channel in a public issue
+Sign in to GitHub and [report the vulnerability privately](https://github.com/daviduhden/i2pd-browser/security/advisories/new).
+If you cannot access the form, ask for a private channel in a public issue
 with only the request for contact. Wait for a private channel before
 sharing any details, including the component or affected version.
 

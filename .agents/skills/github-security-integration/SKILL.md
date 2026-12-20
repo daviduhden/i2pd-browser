@@ -21,9 +21,9 @@ controls.
   tags, or published artifacts. Firefox ESR, NoScript, i2pd, and I2P (Java) are
   downloaded from upstream release channels by the build or installer.
 - `.github/SECURITY.md` is the reporter-facing policy. `.github/VULNERABILITY_REPORT.yml`
-  is the custom Private Vulnerability Reporting form. Issue forms and
-  `config.yml` point to the policy so reporters can find a fallback; ordinary
-  bugs remain in public issues.
+  is the custom Private Vulnerability Reporting form. Keep the direct link
+  in `config.yml` and the policy aligned with the reporting API status.
+  Preserve the fallback contact instructions and public bug forms.
 - Private Vulnerability Reporting, secret scanning, push protection,
   Dependabot alerts, Dependabot security updates, Actions permission defaults,
   and branch rulesets are remote repository settings. They cannot be enabled
